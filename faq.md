@@ -2,7 +2,7 @@
 
 copyright:
   years: 2026
-lastupdated: "2026-07-14"
+lastupdated: "2026-11-11"
 
 keywords: redis gen 2, faq, frequently asked questions, sentinel, failover, migration, redis 8.2
 
@@ -69,6 +69,7 @@ For optimal resilience, use Sentinel-aware client libraries that automatically d
 {: faq}
 
 Redis Gen 2 supports all 9 Redis data structures:
+
 * Strings (binary-safe values up to 512MB)
 * Lists (ordered collections for queues and logs)
 * Sets (unique collections for tags and membership)
@@ -80,6 +81,20 @@ Redis Gen 2 supports all 9 Redis data structures:
 * Geospatial (location data with radius queries).
 
 Each structure is optimized for specific use cases.
+
+## What modules does {{site.data.keyword.databases-for-redis}} Gen 2 support?
+{: #faq-redis-modules}
+{: faq}
+
+{{site.data.keyword.databases-for-redis}} Gen 2 includes official Redis modules loaded by default:
+
+* **RedisJSON**: Provides native JSON document storage, retrieval, and atomic sub-document updates by using JSONPath expressions (`JSON.*`).
+* **RediSearch**:  Provides full-text search, secondary indexing, tag filtering, and aggregation capabilities (`FT.*`).
+* **RedisBloom**: Provides space-efficient probabilistic data structures, including Bloom filters (BF.*), Cuckoo filters  (`BF.*`), Cuckoo filters (`CF.*`), Count-Min Sketch (`CMS.*`), Top-K (`TOPK.*`), and t-digest (`TDIGEST.*`).
+* **RedisTimeSeries**: Provides data ingestion, downsampling rules, aggregations, and retention policies for metrics and event streams (`TS.*`).
+* **Redis Vector**: Provides approximate nearest neighbor (ANN) vector similarity search by using HNSW and FLAT indexing for for AI and machine learning (ML) embeddings.
+
+For more information, see [Engine capabilities](/docs/databases-for-redis-gen2?topic=databases-for-redis-gen2-engine-capabilities#v8-modules).
 
 ## What persistence options are available?
 {: #faq-persistence}
