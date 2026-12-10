@@ -2,7 +2,7 @@
 
 copyright:
   years: 2026
-lastupdated: "2026-11-05"
+lastupdated: "2026-12-10"
 
 keywords: redis gen 2, release notes, updates, changes, redis 8.2
 
@@ -18,6 +18,13 @@ content-type: release-note
 {: #redis-relnotes}
 
 [Gen 2]{: tag-purple}
+
+## 10 December 2026
+{: #cloud-databases-for-redis-gen2-10dec2026}
+{: release-note}
+
+More regions available for {{site.data.keyword.databases-for-redis}} Gen 1 to Gen 2 migration
+:  Migration from Gen 1 (Classic) to Gen 2 (VPC) is now available in the Sydney (`au-syd`), Osaka (`jp-osa`), Tokyo (`jp-tok`), Toronto (`ca-tor`), Madrid (`eu-es`), and London (`eu-gb`) regions, in addition to Washington (`us-east`), Dallas (`us-south`), and São Paulo (`br-sao`), for {{site.data.keyword.databases-for-redis}}. For more information, see [Migrating {{site.data.keyword.databases-for-redis}} from Gen 1 to Gen 2](/docs/databases-for-redis-gen2?topic=databases-for-redis-gen2-migrating-redis-gen1-to-gen2&interface=cli).
 
 ## 5 November 2026
 {: #cloud-databases-for-redis-gen2-05nov2026}
