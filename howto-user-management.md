@@ -1,7 +1,7 @@
 ---
 copyright:
   years: 2026
-lastupdated: "2026-11-04"
+lastupdated: "2026-12-10"
 
 keywords: manager, roles, service credentials, redis users, redis service credentials, connection strings, manager password, new user, Gen 2, ACL, ACL restrictions
 
@@ -68,7 +68,12 @@ You can delete the user by clicking **Delete** button using the row actions opti
 Use the following command from the {{site.data.keyword.cloud_notm}} CLI to create users:
 
 ```sh
-ibmcloud resource service-key-create NAME [ROLE_NAME] ( --instance-id SERVICE_INSTANCE_ID | --instance-name SERVICE_INSTANCE_NAME)
+ibmcloud resource service-key-create \
+  test-manager-role \
+  --instance-id SERVICE_INSTANCE_ID \
+  -p '{
+    "role_crn": "crn:v1:bluemix:public:iam::::serviceRole:<ROLE_NAME>"
+  }'
 ```
 {: pre}
 
@@ -76,16 +81,21 @@ Where:
 - **NAME**: a descriptive user name
 - **ROLE_NAME**: can be either Manager or Writer
 - **SERVICE_INSTANCE_ID**: GUID of the service instance
-- **SERVICE_INSTANCE_NAME**: name of the service instance
+- **SERVICE_INSTANCE_NAME**: name of the service instance (you can provide either SERVICE_INSTANCE_ID or SERVICE_INSTANCE_NAME, not both)
 
 For example:
 
 ```sh
-ibmcloud resource service-key-create test-user-writer --instance-id f0c3b472-0ae9-4eef-a63d-5233dbe348ef
+ibmcloud resource service-key-create \
+  test-user-writer \
+  --instance-id 808e2a8d-44a1-42d4-b8f7-47eb939b1847 \
+  -p '{
+    "role_crn": "crn:v1:bluemix:public:iam::::serviceRole:Writer"
+  }'
 ```
 {: pre}
 
-By default, the writer role is assigned to `test-user-writer` user because the ROLE_NAME is not specified explicitly in the given example.
+If you do not specify the role parameter, the default role `writer` gets assigned to `test-user-writer`.
 
 ## Deleting the user in the CLI
 {: #user-management-delete-manager-user-cli}
@@ -112,7 +122,9 @@ curl -s -X POST "resource-controller.cloud.ibm.com/v2/resource_keys" \
   -d '{
     "name": "NAME",
     "source": "SERVICE_INSTANCE_ID",
-    "role": "ROLE_NAME"
+    "parameters": {
+        "role_crn": "crn:v1:bluemix:public:iam::::serviceRole:<ROLE_NAME>"
+     }
   }' | jq '.'
 ```
 {: pre}
@@ -125,13 +137,15 @@ Where:
 For example:
 
 ```sh
-curl -s -X POST "resource-controller.cloud.ibm.com/v2/resource_keys" \
+curl -s -X POST "https://resource-controller.cloud.ibm.com/v2/resource_keys" \
   -H "Authorization: ${IAM_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
-    "name": "redis-user-mk",
-    "source": "f0c3b472-0ae9-4eef-a63d-5233dbe348ef",
-    "role": "Manager"
+    "name": "test-user-manager",
+    "source": "4025de97-32b9-4b1c-b549-9a3ab003b209",
+    "parameters": {
+        "role_crn": "crn:v1:bluemix:public:iam::::serviceRole:Manager"
+     }
   }' | jq '.'
 ```
 {: pre}
@@ -159,8 +173,10 @@ data "ibm_resource_group" "group" {
 }
 resource "ibm_resource_key" "resourceKey" {
   name                 = "<user-name>"
-  role                 = "<ROLE_NAME>"
   resource_instance_id = "<SERVICE_INSTANCE_ID>"
+  parameters = {
+    role_crn = "crn:v1:bluemix:public:iam::::serviceRole:<ROLE_NAME>"
+  }
 }
 ```
 {: codeblock}
@@ -196,6 +212,24 @@ This protection affects only `ACL` commands. Reads, writes, and all other comman
 - Users with the `Writer` role can't run `ACL` commands.
 - Users with the `Manager` role can run `ACL SETUSER`, `ACL DELUSER`, `ACL GETUSER`, `ACL LIST`, `ACL USERS`, `ACL WHOAMI`, `ACL CAT`, `ACL GENPASS`, `ACL LOG`, and `ACL HELP`. Other `ACL` subcommands, including `ACL LOAD`, `ACL SAVE`, and `ACL DRYRUN`, are not available.
 
+Allowed commands for Writer and Manager roles:
+
+| Capability                                                       | Writer  | Manager |
+|------------------------------------------------------------------|:-------:|:-------:|
+| Read data (all data types)                                       |   ![Checkmark icon](../icons/checkmark-icon.svg)    |   ![Checkmark icon](../icons/checkmark-icon.svg)    |
+| Write, update, and delete data                                   |   ![Checkmark icon](../icons/checkmark-icon.svg)    |   ![Checkmark icon](../icons/checkmark-icon.svg)    |
+| Transactions and Pub/Sub                                         |   ![Checkmark icon](../icons/checkmark-icon.svg)    |   ![Checkmark icon](../icons/checkmark-icon.svg)    |
+| Connection commands (`PING`, `SELECT`, `CLIENT SETNAME`)         |   ![Checkmark icon](../icons/checkmark-icon.svg)    |   ![Checkmark icon](../icons/checkmark-icon.svg)    |
+| Delete all data in bulk (`FLUSHDB`, `FLUSHALL`)                  |       |   ![Checkmark icon](../icons/checkmark-icon.svg)    |
+| Lua scripting                                                    |       |   ![Checkmark icon](../icons/checkmark-icon.svg)    |
+| Server monitoring and diagnostics (`INFO`, `SLOWLOG`, `MONITOR`) |       |   ![Checkmark icon](../icons/checkmark-icon.svg)    |
+| View configuration                                               |       |   ![Checkmark icon](../icons/checkmark-icon.svg)    |
+| Change configuration                                             |       |       |
+| Manage users and ACLs                                            |       |   ![Checkmark icon](../icons/checkmark-icon.svg)    |
+| Persistence, modules, and cluster administration                 |       |   ![Checkmark icon](../icons/checkmark-icon.svg)    |
+| Shutdown, replication control, and debugging                     |       |       |
+{: caption="Allowed commands for Writer and Manager roles" caption-side="bottom"}
+
 ### What is blocked
 {: #user-management-acl-protection-blocks}
 
@@ -207,7 +241,7 @@ The following commands are blocked, even for users with the `Manager` role.
 | `ACL DELUSER` | The command includes one or more reserved users. |
 {: caption="Table 1. ACL commands that are blocked" caption-side="bottom"}
 
-For `ACL SETUSER`, the permissions are evaluated from left to right. The command is blocked if the resulting permissions grant administrative access. For example, nocommands +@all is blocked. The following permissions are blocked:
+For `ACL SETUSER`, the permissions are evaluated from left to right. The command is blocked if the resulting permissions grant administrative access. The following permissions are blocked:
 
 - `+@admin`
 - `+@all`
