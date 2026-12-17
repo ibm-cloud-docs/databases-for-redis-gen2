@@ -2,7 +2,7 @@
 
 copyright:
   years: 2026
-lastupdated: "2026-12-10"
+lastupdated: "2026-12-17"
 
 keywords: redis gen 2, release notes, updates, changes, redis 8.2
 
@@ -18,6 +18,13 @@ content-type: release-note
 {: #redis-relnotes}
 
 [Gen 2]{: tag-purple}
+
+## 17 December 2026
+{: #cloud-databases-for-redis-gen2-17dec2026}
+{: release-note}
+
+Configurable backup retention duration now available
+:  You can now configure how long independent backups are kept before they expire on {{site.data.keyword.databases-for-redis}} Gen 2. The default retention duration is 30 days, and you can set it from 7 to 60 days in the provisioning parameters of your database instance by using the CLI, API, or Terraform. The new setting applies only to backups that are created after the change. For more information, see [Configuring the database instance for independent backups](/docs/cloud-databases-gen2?topic=cloud-databases-gen2-independent-backups&interface=cli#configuring-instance).
 
 ## 10 December 2026
 {: #cloud-databases-for-redis-gen2-10dec2026}
